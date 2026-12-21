@@ -1,0 +1,36 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mind Scan</title>
+<style>
+:root{--bg:#0a0e10;--ink:#eef1ea;--dim:#96a19f;--line:#253034;--cut:#ff5a36;--panel:rgba(10,14,16,.82)}
+*{box-sizing:border-box}html,body{height:100%;margin:0}body{background:var(--bg);color:var(--ink);font:15px/1.45 "Segoe UI",system-ui,sans-serif;overflow:hidden}
+canvas#gl{position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}#labels{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+#labels span{position:absolute;left:0;top:0;white-space:nowrap;color:var(--dim);font-size:13px}#labels b{color:var(--ink);font-size:19px;font-weight:600;margin-left:6px}
+button,input{font:inherit;color:inherit}button{cursor:pointer;background:none;border:1px solid var(--line);border-radius:6px;padding:7px 12px;text-align:left}
+button:hover{border-color:var(--dim)}:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.side{position:fixed;top:0;bottom:0;width:316px;padding:24px;overflow:auto;background:var(--panel)}#left{left:0}#right{right:0}
+h1{font-size:24px;letter-spacing:-.02em;line-height:1.1;margin:0 0 8px;font-weight:650}h2{font-size:15px;margin:26px 0 6px;font-weight:600}p{margin:0;color:var(--dim)}
+form{display:flex;gap:8px;margin-top:20px}input{flex:1;min-width:0;background:#11181b;border:1px solid var(--line);border-radius:6px;padding:9px 11px;font-size:17px}
+#go{background:var(--ink);color:#0a0e10;border-color:var(--ink);font-weight:600}#msg{min-height:1.45em;margin-top:6px;color:var(--cut);font-size:14px}
+.ops{display:grid;gap:8px;margin-top:10px}.ops button small{display:block;color:var(--dim);font-size:13px}.ops button.on{border-color:var(--cut)}
+#big{position:fixed;left:332px;right:332px;bottom:28px;text-align:center;pointer-events:none}#strip{font-size:clamp(28px,4vw,54px);line-height:1.1;font-weight:600;letter-spacing:-.01em;display:flex;justify-content:center;min-height:1.6em}
+#strip i{font-style:normal;padding:0 .02em 6px;border-bottom:4px solid transparent;min-width:.3em;white-space:pre}#strip .a{color:#ffd27a}#strip .bad{color:var(--cut)}#verdict{min-height:1.5em;color:var(--dim)}
+#skills{margin-top:10px}#skills button{display:grid;grid-template-columns:92px 1fr 42px;gap:10px;align-items:center;width:100%;border:0;padding:5px 0;border-radius:0}#skills button:hover{background:#141c1f}
+.bar{height:8px;background:#1a2326;position:relative}.bar i{position:absolute;inset:0 auto 0 0;transition:width .25s}.bar u{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--ink)}.num{text-align:right;font-variant-numeric:tabular-nums}
+#tip{position:fixed;background:#151d20;border:1px solid var(--line);border-radius:6px;padding:8px 11px;max-width:240px;font-size:13px;pointer-events:none;display:none;z-index:5}
+.row{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}#cap{display:none}
+@media(max-width:1020px){body{overflow:auto}canvas#gl,#labels{position:absolute;height:62vh;inset:0 0 auto 0}canvas#gl{touch-action:pan-y}.side{position:static;width:auto;background:none}#left{padding-top:20px;margin-top:62vh}#big{position:absolute;top:calc(62vh - 96px);bottom:auto;left:12px;right:12px}#strip{font-size:30px}#labels span{font-size:11px}#labels b{font-size:14px}}
+@media(prefers-reduced-motion:reduce){.bar i{transition:none}}
+body.clip{overflow:hidden}body.clip .side{display:none}body.clip canvas#gl,body.clip #labels{position:fixed;height:100%;inset:0}
+body.clip #big{position:fixed;left:16px;right:16px;top:auto;bottom:150px}body.clip #strip{font-size:62px}body.clip #verdict{font-size:20px}
+body.clip #cap{text-shadow:0 0 18px #0a0e10,0 0 6px #0a0e10;display:block;position:fixed;top:92px;left:34px;right:34px;font-size:35px;line-height:1.14;font-weight:650;letter-spacing:-.02em;text-wrap:balance}
+body.clip #clipbars{position:fixed;left:34px;right:34px;bottom:96px;font-size:19px}body.clip #clipbars>div{display:grid;grid-template-columns:118px 1fr 58px;gap:12px;align-items:center;padding:6px 0}body.clip #clipbars .bar{height:13px}body.clip #clipbars .bar i{transition:none}
+</style></head><body>
+<canvas id="gl"></canvas><div id="labels"></div><div id="cap"></div><div id="clipbars"></div>
+<div id="big"><div id="strip"></div><div id="verdict"></div></div>
+<section class="side" id="left"><h1>Mind Scan</h1><p>This is a whole AI, trained from scratch at home. Every dot is one of its 7,168 real neurons, and it is running right here in your browser.</p>
+<form id="f"><input id="q" aria-label="Question" value="3x+5=20" autocomplete="off" spellcheck="false"><button id="go">Think</button></form><div id="msg"></div>
+<p>Try 12*34, sqrt 12.5, ln 7.30, or 7x-4=24.</p><div class="row"><button id="slow" aria-pressed="true">Slow motion: on</button></div>
+<h2>Brain surgery</h2><p>Remove a part, then ask again. You can also click any large dot to remove that head.</p><div class="ops" id="ops"></div></section>
+<section class="side" id="right"><h2 style="margin-top:0">What it can still do</h2><p id="exam">Marking its exam</p><div id="skills"></div>
+<p style="margin-top:8px;font-size:13px">The white mark is its score before surgery. Click a skill to ask one of its questions.</p>
+<h2>How to read the brain</h2><p>A thought starts at the bottom and rises through 7 layers. The character beside each layer is what the AI would answer if it stopped there. Neurons are placed and coloured by the skill that relies on them most. Their flashes and connections are the real ones.</p></section><div id="tip"></div>
+<script>/*ENGINE*/</script><script>const DATA="DATA";const B64="MODEL_B64";</script><script>/*APP*/</script></body></html>
