@@ -47,6 +47,10 @@ All the numbers are in [results/verify.txt](results/verify.txt), from `tools/ver
 
 The Python tools need `pip install -r requirements.txt`.
 
+## Related
+
+[esp32-math-llm](https://github.com/alankrup540-rgb/esp32-math-llm): an earlier, smaller version of this model running on an ESP32-S3 chip, answering questions on a phone. It also has the training code.
+
 ## Credits
 
 I trained the model. Mind Scan was built with Claude. MIT license.
